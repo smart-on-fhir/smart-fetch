@@ -40,7 +40,7 @@ dev = [
 smart-fetch = "smart_fetch.cli.main:main_cli"
 
 [build-system]
-requires = ["flit_core >=3.12,<4"]
+requires = ["flit_core >=3.12,<5"]
 build-backend = "flit_core.buildapi"
 
 [tool.flit.sdist]
