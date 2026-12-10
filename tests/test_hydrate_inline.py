@@ -101,7 +101,7 @@ class HydrateDocInlineTests(utils.TestCase):
                         200,
                         request=request,
                         content=b"%PDF-sample-content",
-                        headers={"Content-Type": "application/pdf"},
+                        headers={"Content-Type": "application/pdf; charset=utf8"},
                     )
                 case "fatal-error":
                     return httpx.Response(404)
@@ -204,7 +204,7 @@ class HydrateDocInlineTests(utils.TestCase):
                             {
                                 "attachment": {
                                     "url": "Binary/pdf",
-                                    "contentType": "application/pdf",
+                                    "contentType": "application/pdf; charset=utf8",
                                     "data": "JVBERi1zYW1wbGUtY29udGVudA==",
                                     "size": 19,
                                     "hash": "xDT4spaMupgEQhvgg+CJy652VTA=",
