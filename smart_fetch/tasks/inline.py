@@ -12,7 +12,14 @@ from smart_fetch import cli_utils, hydrate_utils, resources
 
 def parse_mimetypes(mimetypes: str | None) -> set[str]:
     if mimetypes is None:
-        return {"text/plain", "text/html", "application/xhtml+xml"}
+        return {
+            "text/plain",
+            "text/html",
+            "text/xml",
+            "application/xml",
+            "application/pdf",
+            "application/xhtml+xml",
+        }
 
     return set(mimetypes.casefold().split(","))
 
@@ -47,6 +54,16 @@ async def _inline_resource(mimetypes: set[str], client, resource: dict) -> hydra
     result[0][0] = resource  # write back the original resource
 
     return result
+
+
+def maybe_print_xml_mismatch(expected: str, got_type: str, response: httpx.Response) -> bool:
+    if (got_type == "application/xml" and expected == "text/xml") or (
+        got_type == "text/xml" and expected == "application/xml"
+    ):
+        message = "Warn: application/xml and text/xml are acceptable aliases"
+        cli_utils.maybe_print_error(message)
+        return True
+    return False
 
 
 def maybe_print_mime_mismatch(expected: str, got_type: str, response: httpx.Response) -> None:
@@ -101,9 +118,12 @@ async def _inline_attachment(
 
     response_mimetype, _encoding = parse_content_type(response.headers.get("Content-Type", ""))
     if response_mimetype != mimetype:
-        # The server gave us the wrong mimetype! This is here just as a sanity check.
-        maybe_print_mime_mismatch(mimetype, response_mimetype, response)
-        return hydrate_utils.TaskResultReason.FATAL_ERROR
+        # text/xml and application/xml are interchangeable aliases,
+        # this mismatch is common and not an issue.
+        if not maybe_print_xml_mismatch(mimetype, response_mimetype, response):
+            # The server gave us the wrong mimetype! This is here just as a sanity check.
+            maybe_print_mime_mismatch(mimetype, response_mimetype, response)
+            return hydrate_utils.TaskResultReason.FATAL_ERROR
 
     attachment["data"] = base64.standard_b64encode(response.content).decode("ascii")
     # Overwrite other associated metadata with latest info (existing metadata might now be stale)
