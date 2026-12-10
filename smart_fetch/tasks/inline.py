@@ -12,7 +12,14 @@ from smart_fetch import cli_utils, hydrate_utils, resources
 
 def parse_mimetypes(mimetypes: str | None) -> set[str]:
     if mimetypes is None:
-        return {"text/plain", "text/html", "application/xhtml+xml"}
+        return {
+            "text/plain",
+            "text/html",
+            "text/xml",
+            "application/xml",
+            "application/pdf",
+            "application/xhtml+xml",
+        }
 
     return set(mimetypes.casefold().split(","))
 
@@ -49,12 +56,18 @@ async def _inline_resource(mimetypes: set[str], client, resource: dict) -> hydra
     return result
 
 
-def maybe_print_mime_mismatch(expected: str, got_type: str, response: httpx.Response) -> None:
+def maybe_print_mime_mismatch(expected: str, got_type: str, response: httpx.Response) -> bool:
+    is_fatal_mismatch = True
     message = f"Error: expected MIME type of '{expected}', but got '{got_type}'."
 
+    if (got_type == "application/xml" and expected == "text/xml") or (
+        got_type == "text/xml" and expected == "application/xml"
+    ):
+        message = "Warn: application/xml and text/xml are acceptable aliases"
+        is_fatal_mismatch = False
     # We could have received an OperationOutcome, which will hold a real error message we could
     # show. So check for that.
-    if got_type == "application/fhir+json":
+    elif got_type == "application/fhir+json":
         try:
             parsed = response.json()
             if text := cli_utils.text_from_operation_outcome(parsed):
@@ -63,6 +76,7 @@ def maybe_print_mime_mismatch(expected: str, got_type: str, response: httpx.Resp
             pass
 
     cli_utils.maybe_print_error(message)
+    return is_fatal_mismatch
 
 
 async def _inline_attachment(
@@ -102,8 +116,8 @@ async def _inline_attachment(
     response_mimetype, _encoding = parse_content_type(response.headers.get("Content-Type", ""))
     if response_mimetype != mimetype:
         # The server gave us the wrong mimetype! This is here just as a sanity check.
-        maybe_print_mime_mismatch(mimetype, response_mimetype, response)
-        return hydrate_utils.TaskResultReason.FATAL_ERROR
+        if maybe_print_mime_mismatch(mimetype, response_mimetype, response):
+            return hydrate_utils.TaskResultReason.FATAL_ERROR
 
     attachment["data"] = base64.standard_b64encode(response.content).decode("ascii")
     # Overwrite other associated metadata with latest info (existing metadata might now be stale)

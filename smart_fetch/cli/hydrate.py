@@ -24,7 +24,7 @@ def make_subparser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--mimetypes",
         metavar="MIMES",
-        help="mimetypes to inline, comma separated (default is text, HTML, and XHTML)",
+        help="mimetypes to inline, comma separated (default is text, HTML, XHTML, XML, and PDF)",
     )
     cli_utils.add_compression(parser)
 

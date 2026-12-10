@@ -44,6 +44,10 @@ class HydrateDocInlineTests(utils.TestCase):
                     {"attachment": {"url": "Binary/retry-error", "contentType": "text/plain"}},
                     # ignored mimetype
                     {"attachment": {"url": "Binary/c", "contentType": "text/custom"}},
+                    # text/xml returns application/xml
+                    {"attachment": {"url": "Binary/xml", "contentType": "text/xml"}},
+                    # pdf
+                    {"attachment": {"url": "Binary/pdf", "contentType": "application/pdf"}},
                 ]
             },
             {},  # No attachments at all
@@ -84,6 +88,20 @@ class HydrateDocInlineTests(utils.TestCase):
                         headers={
                             "Content-Type": "application/xhtml+xml; charset=utf8",
                         },
+                    )
+                case "xml":
+                    return httpx.Response(
+                        200,
+                        request=request,
+                        content=b"<test>sample content</test>",
+                        headers={"Content-Type": "application/xml; charset=utf8"},
+                    )
+                case "pdf":
+                    return httpx.Response(
+                        200,
+                        request=request,
+                        content=b"%PDF-sample-content",
+                        headers={"Content-Type": "application/pdf; charset=utf8"},
                     )
                 case "fatal-error":
                     return httpx.Response(404)
@@ -174,6 +192,24 @@ class HydrateDocInlineTests(utils.TestCase):
                                 }
                             },
                             {"attachment": {"url": "Binary/c", "contentType": "text/custom"}},
+                            {
+                                "attachment": {
+                                    "url": "Binary/xml",
+                                    "contentType": "text/xml; charset=utf8",
+                                    "data": "PHRlc3Q+c2FtcGxlIGNvbnRlbnQ8L3Rlc3Q+",
+                                    "size": 27,
+                                    "hash": "hdd21lOqn0CVJOXekQguqpJf4Yw=",
+                                }
+                            },
+                            {
+                                "attachment": {
+                                    "url": "Binary/pdf",
+                                    "contentType": "application/pdf; charset=utf8",
+                                    "data": "JVBERi1zYW1wbGUtY29udGVudA==",
+                                    "size": 19,
+                                    "hash": "xDT4spaMupgEQhvgg+CJy652VTA=",
+                                }
+                            },
                         ],
                     },
                     {"resourceType": resources.DOCUMENT_REFERENCE, "id": "1"},
