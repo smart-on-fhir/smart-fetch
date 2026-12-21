@@ -15,52 +15,15 @@ concurrency:
 
 jobs:
   unittest:
-    name: unit tests
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install .[tests]
-
-      - name: Test with pytest
-        run: |
-          python -m pytest --cov=smart_fetch --cov-report=xml
-
-      - name: Log missing coverage
-        run: |
-          coverage report -m --skip-covered
-
-      - name: Check coverage report
-        if: github.ref != 'refs/heads/main'
-        uses: orgoro/coverage@v3.3.1
-        with:
-          coverageFile: coverage.xml
-          token: ${{ secrets.GITHUB_TOKEN }}
-          thresholdAll: 1
-          thresholdNew: 1
-          thresholdModified: 1
+    uses: smart-on-fhir/smart-actions/.github/workflows/unit-testing-template.yaml@main
+    permissions:
+      contents: read
+      pull-requests: write
+    with:
+      PYTHON_VERSIONS: '["3.11","3.12","3.13","3.14"]'
+      PROJECT_NAME: smart_fetch
 
   lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install linters
-        run: |
-          python -m pip install --upgrade pip
-          pip install .[dev]
-
-      - name: Run ruff
-        run: ruff check --output-format=github .
+    uses: smart-on-fhir/smart-actions/.github/workflows/linting-template.yaml@main
+    with:
+      PYTHON_VERSION: "3.11"
