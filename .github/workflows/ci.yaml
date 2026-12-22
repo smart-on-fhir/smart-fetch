@@ -15,20 +15,6 @@ concurrency:
 
 jobs:
   unittest:
-    name: unit tests
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.11","3.12","3.13","3.14"]
-    steps:
-      - run: echo "No check required; job is for orphaned CI task compatibility"
-  
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "No check required; job is for orphaned CI task compatibility"
-
-  unit-test:
     uses: smart-on-fhir/smart-actions/.github/workflows/unit-testing-template.yaml@main
     permissions:
       contents: read
@@ -37,7 +23,7 @@ jobs:
       PYTHON_VERSIONS: '["3.11","3.12","3.13","3.14"]'
       PROJECT_NAME: smart_fetch
 
-  formatting:
+  lint:
     uses: smart-on-fhir/smart-actions/.github/workflows/linting-template.yaml@main
     with:
       PYTHON_VERSION: "3.11"
